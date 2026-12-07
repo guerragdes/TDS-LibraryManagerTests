@@ -3,6 +3,7 @@ package br.edu.ifto.biblioteca.servico;
 import br.edu.ifto.biblioteca.dominio.Emprestimo;
 import br.edu.ifto.biblioteca.excecao.EmprestimoNaoEncontradoException;
 import br.edu.ifto.biblioteca.excecao.EmprestimoVencidoException;
+import br.edu.ifto.biblioteca.excecao.LimiteRenovacoesAtingidoException;
 import br.edu.ifto.biblioteca.repositorio.EmprestimoRepositorioEmMemoria;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -63,5 +64,20 @@ class RenovacaoServiceTest {
         Emprestimo naoAlterado = repositorio.buscarPorId(2L).orElseThrow();
         assertEquals(vencimento, naoAlterado.getDataVencimento());
         assertEquals(0, naoAlterado.getQuantidadeRenovacoes());
+    }
+
+    @Test
+    @DisplayName("Limite de renovações atingido: a 3ª renovação lança LimiteRenovacoesAtingidoException")
+    void naoDeveRenovarQuandoLimiteForAtingido() {
+        LocalDate vencimento = HOJE.plusDays(1);
+        repositorio.salvar(new Emprestimo(3L, "Ana", "Iracema", HOJE.minusDays(13), vencimento));
+        service.renovar(3L);
+        service.renovar(3L);
+
+        assertThrows(LimiteRenovacoesAtingidoException.class, () -> service.renovar(3L));
+
+        Emprestimo naoAlterado = repositorio.buscarPorId(3L).orElseThrow();
+        assertEquals(2, naoAlterado.getQuantidadeRenovacoes());
+        assertEquals(vencimento.plusDays(14), naoAlterado.getDataVencimento());
     }
 }
