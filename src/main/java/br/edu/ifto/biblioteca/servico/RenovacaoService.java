@@ -3,6 +3,7 @@ package br.edu.ifto.biblioteca.servico;
 import br.edu.ifto.biblioteca.dominio.Emprestimo;
 import br.edu.ifto.biblioteca.excecao.EmprestimoNaoEncontradoException;
 import br.edu.ifto.biblioteca.excecao.EmprestimoVencidoException;
+import br.edu.ifto.biblioteca.excecao.LimiteRenovacoesAtingidoException;
 import br.edu.ifto.biblioteca.repositorio.EmprestimoRepositorioEmMemoria;
 
 import java.time.Clock;
@@ -23,6 +24,9 @@ public class RenovacaoService {
                 .orElseThrow(() -> new EmprestimoNaoEncontradoException(idEmprestimo));
         if (LocalDate.now(relogio).isAfter(emprestimo.getDataVencimento())) {
             throw new EmprestimoVencidoException(idEmprestimo, emprestimo.getDataVencimento());
+        }
+        if (emprestimo.getQuantidadeRenovacoes() >= 2) {
+            throw new LimiteRenovacoesAtingidoException(idEmprestimo, 2);
         }
         emprestimo.renovar(7);
         return emprestimo;
