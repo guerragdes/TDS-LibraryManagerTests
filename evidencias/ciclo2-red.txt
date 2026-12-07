@@ -1,0 +1,27 @@
+Execucao em: 2026-12-07 16:24:29
+
++ Renovação de Empréstimos
+  [OK]     Renovação válida: antes do vencimento, estende o prazo em 7 dias e conta 1 renovação
+  [FALHOU] Empréstimo inexistente: lança EmprestimoNaoEncontradoException
+           -> org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <br.edu.ifto.biblioteca.excecao.EmprestimoNaoEncontradoException> but was: <java.util.NoSuchElementException>
+
+==================== RESUMO ====================
+Testes encontrados : 2
+Testes aprovados   : 1
+Testes com falha   : 1
+Tempo total (ms)   : 125
+================================================
+
+Detalhes das falhas:
+
+Failures (1):
+  JUnit Jupiter:Renovação de Empréstimos:Empréstimo inexistente: lança EmprestimoNaoEncontradoException
+    MethodSource [className = 'br.edu.ifto.biblioteca.servico.RenovacaoServiceTest', methodName = 'naoDeveRenovarEmprestimoInexistente', methodParameterTypes = '']
+    => org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <br.edu.ifto.biblioteca.excecao.EmprestimoNaoEncontradoException> but was: <java.util.NoSuchElementException>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:67)
+       [...]
+     Caused by: java.util.NoSuchElementException: No value present
+       java.base/java.util.Optional.get(Optional.java:143)
+       br.edu.ifto.biblioteca.servico.RenovacaoService.renovar(RenovacaoService.java:19)
+       [...]

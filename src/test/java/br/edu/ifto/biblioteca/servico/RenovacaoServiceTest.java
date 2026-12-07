@@ -1,6 +1,7 @@
 package br.edu.ifto.biblioteca.servico;
 
 import br.edu.ifto.biblioteca.dominio.Emprestimo;
+import br.edu.ifto.biblioteca.excecao.EmprestimoNaoEncontradoException;
 import br.edu.ifto.biblioteca.repositorio.EmprestimoRepositorioEmMemoria;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -11,6 +12,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @DisplayName("Renovação de Empréstimos")
 class RenovacaoServiceTest {
@@ -38,5 +40,11 @@ class RenovacaoServiceTest {
 
         assertEquals(vencimento.plusDays(7), renovado.getDataVencimento());
         assertEquals(1, renovado.getQuantidadeRenovacoes());
+    }
+
+    @Test
+    @DisplayName("Empréstimo inexistente: lança EmprestimoNaoEncontradoException")
+    void naoDeveRenovarEmprestimoInexistente() {
+        assertThrows(EmprestimoNaoEncontradoException.class, () -> service.renovar(99L));
     }
 }
