@@ -1,0 +1,20 @@
+Execucao em: 2026-12-07 16:27:09
+
++ Renovação de Empréstimos
+  + Renovação após vencimento: lança EmprestimoVencidoException e não altera o empréstimo
+    [OK]     vencido há 1 dia(s)
+    [OK]     vencido há 2 dia(s)
+    [OK]     vencido há 15 dia(s)
+    [OK]     vencido há 30 dia(s)
+  [OK]     Renovação válida: antes do vencimento, estende o prazo em 7 dias e conta 1 renovação
+  [OK]     Empréstimo inexistente: lança EmprestimoNaoEncontradoException
+  [OK]     Limite de renovações atingido: a 3ª renovação lança LimiteRenovacoesAtingidoException
+  [OK]     Renovação inválida: empréstimo já devolvido lança EmprestimoJaDevolvidoException
+  [OK]     Renovação inválida: id nulo lança IllegalArgumentException
+
+==================== RESUMO ====================
+Testes encontrados : 9
+Testes aprovados   : 9
+Testes com falha   : 0
+Tempo total (ms)   : 184
+================================================
