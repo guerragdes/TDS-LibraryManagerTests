@@ -2,10 +2,13 @@ package br.edu.ifto.biblioteca.servico;
 
 import br.edu.ifto.biblioteca.dominio.Emprestimo;
 import br.edu.ifto.biblioteca.excecao.EmprestimoNaoEncontradoException;
+import br.edu.ifto.biblioteca.excecao.EmprestimoVencidoException;
 import br.edu.ifto.biblioteca.repositorio.EmprestimoRepositorioEmMemoria;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -46,5 +49,19 @@ class RenovacaoServiceTest {
     @DisplayName("Empréstimo inexistente: lança EmprestimoNaoEncontradoException")
     void naoDeveRenovarEmprestimoInexistente() {
         assertThrows(EmprestimoNaoEncontradoException.class, () -> service.renovar(99L));
+    }
+
+    @ParameterizedTest(name = "vencido há {0} dia(s)")
+    @ValueSource(ints = {1, 2, 15, 30})
+    @DisplayName("Renovação após vencimento: lança EmprestimoVencidoException e não altera o empréstimo")
+    void naoDeveRenovarEmprestimoVencido(int diasDeAtraso) {
+        LocalDate vencimento = HOJE.minusDays(diasDeAtraso);
+        repositorio.salvar(new Emprestimo(2L, "João", "O Cortiço", vencimento.minusDays(14), vencimento));
+
+        assertThrows(EmprestimoVencidoException.class, () -> service.renovar(2L));
+
+        Emprestimo naoAlterado = repositorio.buscarPorId(2L).orElseThrow();
+        assertEquals(vencimento, naoAlterado.getDataVencimento());
+        assertEquals(0, naoAlterado.getQuantidadeRenovacoes());
     }
 }
