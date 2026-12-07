@@ -12,17 +12,13 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 /**
- * Caso de uso: renovação de empréstimos.
- * <p>
+ * Serviço responsável pela renovação de empréstimos.
+ *
  * Regras:
- * <ul>
- *   <li>o empréstimo precisa existir;</li>
- *   <li>empréstimo já devolvido não pode ser renovado;</li>
- *   <li>só é possível renovar até a data de vencimento (inclusive);</li>
- *   <li>cada empréstimo pode ser renovado no máximo {@value #LIMITE_RENOVACOES} vezes;</li>
- *   <li>cada renovação estende o vencimento em {@value #DIAS_POR_RENOVACAO} dias.</li>
- * </ul>
- * O {@link Clock} é injetado para que "hoje" seja controlável nos testes.
+ * - o empréstimo precisa existir;
+ * - empréstimo já devolvido não pode ser renovado;
+ * - só é possível renovar até a data de vencimento (inclusive);
+ * - limite de 2 renovações por empréstimo, estendendo o prazo em 7 dias cada.
  */
 public class RenovacaoService {
 

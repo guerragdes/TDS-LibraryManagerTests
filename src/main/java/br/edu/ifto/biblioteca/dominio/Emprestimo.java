@@ -5,10 +5,6 @@ import java.util.Objects;
 
 /**
  * Representa o empréstimo de um livro para um usuário.
- * <p>
- * Além dos dados, a entidade concentra as regras que dependem apenas do seu
- * próprio estado (está vencido? atingiu o limite? já foi devolvido?), deixando
- * o serviço responsável apenas por orquestrar a operação de renovação.
  */
 public class Emprestimo {
 

@@ -26,9 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Testes da funcionalidade de Renovação de Empréstimos (Grupo 4).
- * <p>
- * "Hoje" é fixado em 07/12/2026 por meio de um {@link Clock} fixo, para que
- * os testes sejam determinísticos (não dependam do dia em que são executados).
  */
 @DisplayName("Renovação de Empréstimos")
 class RenovacaoServiceTest {
