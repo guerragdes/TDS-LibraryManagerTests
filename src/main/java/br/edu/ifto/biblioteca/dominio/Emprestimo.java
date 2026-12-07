@@ -1,7 +1,15 @@
 package br.edu.ifto.biblioteca.dominio;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
+/**
+ * Representa o empréstimo de um livro para um usuário.
+ * <p>
+ * Além dos dados, a entidade concentra as regras que dependem apenas do seu
+ * próprio estado (está vencido? atingiu o limite? já foi devolvido?), deixando
+ * o serviço responsável apenas por orquestrar a operação de renovação.
+ */
 public class Emprestimo {
 
     private final Long id;
@@ -13,15 +21,25 @@ public class Emprestimo {
     private boolean devolvido;
 
     public Emprestimo(Long id, String usuario, String livro, LocalDate dataEmprestimo, LocalDate dataVencimento) {
-        this.id = id;
-        this.usuario = usuario;
-        this.livro = livro;
-        this.dataEmprestimo = dataEmprestimo;
-        this.dataVencimento = dataVencimento;
+        this.id = Objects.requireNonNull(id, "id é obrigatório");
+        this.usuario = Objects.requireNonNull(usuario, "usuario é obrigatório");
+        this.livro = Objects.requireNonNull(livro, "livro é obrigatório");
+        this.dataEmprestimo = Objects.requireNonNull(dataEmprestimo, "dataEmprestimo é obrigatória");
+        this.dataVencimento = Objects.requireNonNull(dataVencimento, "dataVencimento é obrigatória");
     }
 
-    public void renovar(int dias) {
-        dataVencimento = dataVencimento.plusDays(dias);
+    /** Vencido = a data de referência é POSTERIOR ao vencimento (no próprio dia ainda não está vencido). */
+    public boolean estaVencidoEm(LocalDate dataReferencia) {
+        return dataReferencia.isAfter(dataVencimento);
+    }
+
+    public boolean atingiuLimiteDeRenovacoes(int limite) {
+        return quantidadeRenovacoes >= limite;
+    }
+
+    /** Estende o vencimento a partir da data de vencimento atual e contabiliza a renovação. */
+    public void renovar(int diasAdicionais) {
+        dataVencimento = dataVencimento.plusDays(diasAdicionais);
         quantidadeRenovacoes++;
     }
 
