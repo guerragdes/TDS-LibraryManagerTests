@@ -8,6 +8,7 @@ import br.edu.ifto.biblioteca.excecao.LimiteRenovacoesAtingidoException;
 import br.edu.ifto.biblioteca.repositorio.EmprestimoRepositorioEmMemoria;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -16,9 +17,19 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
+import static br.edu.ifto.biblioteca.servico.RenovacaoService.DIAS_POR_RENOVACAO;
+import static br.edu.ifto.biblioteca.servico.RenovacaoService.LIMITE_RENOVACOES;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * Testes da funcionalidade de Renovação de Empréstimos (Grupo 4).
+ * <p>
+ * "Hoje" é fixado em 07/12/2026 por meio de um {@link Clock} fixo, para que
+ * os testes sejam determinísticos (não dependam do dia em que são executados).
+ */
 @DisplayName("Renovação de Empréstimos")
 class RenovacaoServiceTest {
 
@@ -35,66 +46,140 @@ class RenovacaoServiceTest {
         service = new RenovacaoService(repositorio, relogioFixo);
     }
 
-    @Test
-    @DisplayName("Renovação válida: antes do vencimento, estende o prazo em 7 dias e conta 1 renovação")
-    void deveRenovarEmprestimoAntesDoVencimento() {
-        LocalDate vencimento = HOJE.plusDays(3);
-        repositorio.salvar(new Emprestimo(1L, "Maria", "Dom Casmurro", HOJE.minusDays(11), vencimento));
-
-        Emprestimo renovado = service.renovar(1L);
-
-        assertEquals(vencimento.plusDays(7), renovado.getDataVencimento());
-        assertEquals(1, renovado.getQuantidadeRenovacoes());
+    /** Cria e salva um empréstimo de 14 dias que vence na data informada. */
+    private Emprestimo emprestimoComVencimentoEm(Long id, LocalDate vencimento) {
+        Emprestimo emprestimo = new Emprestimo(id, "Maria", "Dom Casmurro", vencimento.minusDays(14), vencimento);
+        repositorio.salvar(emprestimo);
+        return emprestimo;
     }
 
-    @Test
-    @DisplayName("Empréstimo inexistente: lança EmprestimoNaoEncontradoException")
-    void naoDeveRenovarEmprestimoInexistente() {
-        assertThrows(EmprestimoNaoEncontradoException.class, () -> service.renovar(99L));
+    // ------------------------------------------------------------------ positivos
+
+    @Nested
+    @DisplayName("Cenários positivos")
+    class CenariosPositivos {
+
+        @Test
+        @DisplayName("Renovação válida: antes do vencimento, estende o prazo em 7 dias e conta 1 renovação")
+        void deveRenovarEmprestimoAntesDoVencimento() {
+            LocalDate vencimento = HOJE.plusDays(3);
+            emprestimoComVencimentoEm(1L, vencimento);
+
+            Emprestimo renovado = service.renovar(1L);
+
+            assertAll(
+                    () -> assertEquals(vencimento.plusDays(DIAS_POR_RENOVACAO), renovado.getDataVencimento()),
+                    () -> assertEquals(1, renovado.getQuantidadeRenovacoes())
+            );
+        }
+
+        @ParameterizedTest(name = "vence em {0} dia(s) -> renovação permitida")
+        @ValueSource(ints = {0, 1, 3, 7})
+        @DisplayName("Renovação permitida em qualquer dia até o vencimento (inclusive o próprio dia)")
+        void devePermitirRenovacaoAteODiaDoVencimento(int diasParaVencer) {
+            LocalDate vencimento = HOJE.plusDays(diasParaVencer);
+            emprestimoComVencimentoEm(1L, vencimento);
+
+            Emprestimo renovado = service.renovar(1L);
+
+            assertEquals(vencimento.plusDays(DIAS_POR_RENOVACAO), renovado.getDataVencimento());
+        }
+
+        @Test
+        @DisplayName("Segunda renovação dentro do limite é permitida e acumula os prazos")
+        void devePermitirRenovarAteOLimite() {
+            LocalDate vencimento = HOJE.plusDays(1);
+            emprestimoComVencimentoEm(1L, vencimento);
+
+            service.renovar(1L);
+            Emprestimo renovado = service.renovar(1L);
+
+            assertAll(
+                    () -> assertEquals(LIMITE_RENOVACOES, renovado.getQuantidadeRenovacoes()),
+                    () -> assertEquals(vencimento.plusDays(2L * DIAS_POR_RENOVACAO), renovado.getDataVencimento())
+            );
+        }
+
+        @Test
+        @DisplayName("A renovação fica registrada no repositório")
+        void deveRegistrarRenovacaoNoRepositorio() {
+            LocalDate vencimento = HOJE.plusDays(5);
+            emprestimoComVencimentoEm(1L, vencimento);
+
+            service.renovar(1L);
+
+            Emprestimo salvo = repositorio.buscarPorId(1L).orElseThrow();
+            assertAll(
+                    () -> assertEquals(vencimento.plusDays(DIAS_POR_RENOVACAO), salvo.getDataVencimento()),
+                    () -> assertEquals(1, salvo.getQuantidadeRenovacoes())
+            );
+        }
     }
 
-    @ParameterizedTest(name = "vencido há {0} dia(s)")
-    @ValueSource(ints = {1, 2, 15, 30})
-    @DisplayName("Renovação após vencimento: lança EmprestimoVencidoException e não altera o empréstimo")
-    void naoDeveRenovarEmprestimoVencido(int diasDeAtraso) {
-        LocalDate vencimento = HOJE.minusDays(diasDeAtraso);
-        repositorio.salvar(new Emprestimo(2L, "João", "O Cortiço", vencimento.minusDays(14), vencimento));
+    // ------------------------------------------------------------------ negativos
 
-        assertThrows(EmprestimoVencidoException.class, () -> service.renovar(2L));
+    @Nested
+    @DisplayName("Cenários negativos")
+    class CenariosNegativos {
 
-        Emprestimo naoAlterado = repositorio.buscarPorId(2L).orElseThrow();
-        assertEquals(vencimento, naoAlterado.getDataVencimento());
-        assertEquals(0, naoAlterado.getQuantidadeRenovacoes());
-    }
+        @ParameterizedTest(name = "vencido há {0} dia(s)")
+        @ValueSource(ints = {1, 2, 15, 30})
+        @DisplayName("Renovação após vencimento: lança EmprestimoVencidoException e não altera o empréstimo")
+        void naoDeveRenovarEmprestimoVencido(int diasDeAtraso) {
+            LocalDate vencimento = HOJE.minusDays(diasDeAtraso);
+            emprestimoComVencimentoEm(2L, vencimento);
 
-    @Test
-    @DisplayName("Limite de renovações atingido: a 3ª renovação lança LimiteRenovacoesAtingidoException")
-    void naoDeveRenovarQuandoLimiteForAtingido() {
-        LocalDate vencimento = HOJE.plusDays(1);
-        repositorio.salvar(new Emprestimo(3L, "Ana", "Iracema", HOJE.minusDays(13), vencimento));
-        service.renovar(3L);
-        service.renovar(3L);
+            assertThrows(EmprestimoVencidoException.class, () -> service.renovar(2L));
 
-        assertThrows(LimiteRenovacoesAtingidoException.class, () -> service.renovar(3L));
+            Emprestimo naoAlterado = repositorio.buscarPorId(2L).orElseThrow();
+            assertAll(
+                    () -> assertEquals(vencimento, naoAlterado.getDataVencimento()),
+                    () -> assertEquals(0, naoAlterado.getQuantidadeRenovacoes())
+            );
+        }
 
-        Emprestimo naoAlterado = repositorio.buscarPorId(3L).orElseThrow();
-        assertEquals(2, naoAlterado.getQuantidadeRenovacoes());
-        assertEquals(vencimento.plusDays(14), naoAlterado.getDataVencimento());
-    }
+        @Test
+        @DisplayName("Limite de renovações atingido: a 3ª renovação lança LimiteRenovacoesAtingidoException")
+        void naoDeveRenovarQuandoLimiteForAtingido() {
+            LocalDate vencimento = HOJE.plusDays(1);
+            emprestimoComVencimentoEm(3L, vencimento);
+            for (int i = 0; i < LIMITE_RENOVACOES; i++) {
+                service.renovar(3L);
+            }
 
-    @Test
-    @DisplayName("Renovação inválida: empréstimo já devolvido lança EmprestimoJaDevolvidoException")
-    void naoDeveRenovarEmprestimoJaDevolvido() {
-        Emprestimo devolvido = new Emprestimo(4L, "Pedro", "Vidas Secas", HOJE.minusDays(5), HOJE.plusDays(9));
-        devolvido.registrarDevolucao();
-        repositorio.salvar(devolvido);
+            LimiteRenovacoesAtingidoException erro =
+                    assertThrows(LimiteRenovacoesAtingidoException.class, () -> service.renovar(3L));
 
-        assertThrows(EmprestimoJaDevolvidoException.class, () -> service.renovar(4L));
-    }
+            Emprestimo naoAlterado = repositorio.buscarPorId(3L).orElseThrow();
+            assertAll(
+                    () -> assertTrue(erro.getMessage().contains("limite de " + LIMITE_RENOVACOES)),
+                    () -> assertEquals(LIMITE_RENOVACOES, naoAlterado.getQuantidadeRenovacoes()),
+                    () -> assertEquals(vencimento.plusDays(2L * DIAS_POR_RENOVACAO), naoAlterado.getDataVencimento())
+            );
+        }
 
-    @Test
-    @DisplayName("Renovação inválida: id nulo lança IllegalArgumentException")
-    void naoDeveRenovarComIdNulo() {
-        assertThrows(IllegalArgumentException.class, () -> service.renovar(null));
+        @ParameterizedTest(name = "id = {0}")
+        @ValueSource(longs = {99L, 0L, -1L})
+        @DisplayName("Empréstimo inexistente: lança EmprestimoNaoEncontradoException")
+        void naoDeveRenovarEmprestimoInexistente(long idInexistente) {
+            emprestimoComVencimentoEm(1L, HOJE.plusDays(3)); // existe outro empréstimo, mas não o procurado
+
+            assertThrows(EmprestimoNaoEncontradoException.class, () -> service.renovar(idInexistente));
+        }
+
+        @Test
+        @DisplayName("Renovação inválida: empréstimo já devolvido lança EmprestimoJaDevolvidoException")
+        void naoDeveRenovarEmprestimoJaDevolvido() {
+            Emprestimo devolvido = emprestimoComVencimentoEm(4L, HOJE.plusDays(9));
+            devolvido.registrarDevolucao();
+
+            assertThrows(EmprestimoJaDevolvidoException.class, () -> service.renovar(4L));
+        }
+
+        @Test
+        @DisplayName("Renovação inválida: id nulo lança IllegalArgumentException")
+        void naoDeveRenovarComIdNulo() {
+            assertThrows(IllegalArgumentException.class, () -> service.renovar(null));
+        }
     }
 }
