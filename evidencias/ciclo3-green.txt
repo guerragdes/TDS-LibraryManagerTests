@@ -1,0 +1,17 @@
+Execucao em: 2026-12-07 16:25:41
+
++ Renovação de Empréstimos
+  + Renovação após vencimento: lança EmprestimoVencidoException e não altera o empréstimo
+    [OK]     vencido há 1 dia(s)
+    [OK]     vencido há 2 dia(s)
+    [OK]     vencido há 15 dia(s)
+    [OK]     vencido há 30 dia(s)
+  [OK]     Renovação válida: antes do vencimento, estende o prazo em 7 dias e conta 1 renovação
+  [OK]     Empréstimo inexistente: lança EmprestimoNaoEncontradoException
+
+==================== RESUMO ====================
+Testes encontrados : 6
+Testes aprovados   : 6
+Testes com falha   : 0
+Tempo total (ms)   : 202
+================================================
