@@ -1,38 +1,38 @@
 Execucao em: 2026-12-07 16:23:36
 
 >>> ERRO DE COMPILACAO (fase RED: o codigo de producao ainda nao existe)
-D:\IFTO\Periodo4\testes_de_software\Trabalho-9-12\src\test\java\br\edu\ifto\biblioteca\servico\RenovacaoServiceTest.java:3: error: package br.edu.ifto.biblioteca.dominio does not exist
+src\test\java\br\edu\ifto\biblioteca\servico\RenovacaoServiceTest.java:3: error: package br.edu.ifto.biblioteca.dominio does not exist
 import br.edu.ifto.biblioteca.dominio.Emprestimo;
                                      ^
-D:\IFTO\Periodo4\testes_de_software\Trabalho-9-12\src\test\java\br\edu\ifto\biblioteca\servico\RenovacaoServiceTest.java:4: error: package br.edu.ifto.biblioteca.repositorio does not exist
+src\test\java\br\edu\ifto\biblioteca\servico\RenovacaoServiceTest.java:4: error: package br.edu.ifto.biblioteca.repositorio does not exist
 import br.edu.ifto.biblioteca.repositorio.EmprestimoRepositorioEmMemoria;
                                          ^
-D:\IFTO\Periodo4\testes_de_software\Trabalho-9-12\src\test\java\br\edu\ifto\biblioteca\servico\RenovacaoServiceTest.java:21: error: cannot find symbol
+src\test\java\br\edu\ifto\biblioteca\servico\RenovacaoServiceTest.java:21: error: cannot find symbol
     private EmprestimoRepositorioEmMemoria repositorio;
             ^
   symbol:   class EmprestimoRepositorioEmMemoria
   location: class RenovacaoServiceTest
-D:\IFTO\Periodo4\testes_de_software\Trabalho-9-12\src\test\java\br\edu\ifto\biblioteca\servico\RenovacaoServiceTest.java:22: error: cannot find symbol
+src\test\java\br\edu\ifto\biblioteca\servico\RenovacaoServiceTest.java:22: error: cannot find symbol
     private RenovacaoService service;
             ^
   symbol:   class RenovacaoService
   location: class RenovacaoServiceTest
-D:\IFTO\Periodo4\testes_de_software\Trabalho-9-12\src\test\java\br\edu\ifto\biblioteca\servico\RenovacaoServiceTest.java:26: error: cannot find symbol
+src\test\java\br\edu\ifto\biblioteca\servico\RenovacaoServiceTest.java:26: error: cannot find symbol
         repositorio = new EmprestimoRepositorioEmMemoria();
                           ^
   symbol:   class EmprestimoRepositorioEmMemoria
   location: class RenovacaoServiceTest
-D:\IFTO\Periodo4\testes_de_software\Trabalho-9-12\src\test\java\br\edu\ifto\biblioteca\servico\RenovacaoServiceTest.java:28: error: cannot find symbol
+src\test\java\br\edu\ifto\biblioteca\servico\RenovacaoServiceTest.java:28: error: cannot find symbol
         service = new RenovacaoService(repositorio, relogioFixo);
                       ^
   symbol:   class RenovacaoService
   location: class RenovacaoServiceTest
-D:\IFTO\Periodo4\testes_de_software\Trabalho-9-12\src\test\java\br\edu\ifto\biblioteca\servico\RenovacaoServiceTest.java:35: error: cannot find symbol
+src\test\java\br\edu\ifto\biblioteca\servico\RenovacaoServiceTest.java:35: error: cannot find symbol
         repositorio.salvar(new Emprestimo(1L, "Maria", "Dom Casmurro", HOJE.minusDays(11), vencimento));
                                ^
   symbol:   class Emprestimo
   location: class RenovacaoServiceTest
-D:\IFTO\Periodo4\testes_de_software\Trabalho-9-12\src\test\java\br\edu\ifto\biblioteca\servico\RenovacaoServiceTest.java:37: error: cannot find symbol
+src\test\java\br\edu\ifto\biblioteca\servico\RenovacaoServiceTest.java:37: error: cannot find symbol
         Emprestimo renovado = service.renovar(1L);
         ^
   symbol:   class Emprestimo
