@@ -1,6 +1,7 @@
 package br.edu.ifto.biblioteca.servico;
 
 import br.edu.ifto.biblioteca.dominio.Emprestimo;
+import br.edu.ifto.biblioteca.excecao.EmprestimoJaDevolvidoException;
 import br.edu.ifto.biblioteca.excecao.EmprestimoNaoEncontradoException;
 import br.edu.ifto.biblioteca.excecao.EmprestimoVencidoException;
 import br.edu.ifto.biblioteca.excecao.LimiteRenovacoesAtingidoException;
@@ -79,5 +80,21 @@ class RenovacaoServiceTest {
         Emprestimo naoAlterado = repositorio.buscarPorId(3L).orElseThrow();
         assertEquals(2, naoAlterado.getQuantidadeRenovacoes());
         assertEquals(vencimento.plusDays(14), naoAlterado.getDataVencimento());
+    }
+
+    @Test
+    @DisplayName("Renovação inválida: empréstimo já devolvido lança EmprestimoJaDevolvidoException")
+    void naoDeveRenovarEmprestimoJaDevolvido() {
+        Emprestimo devolvido = new Emprestimo(4L, "Pedro", "Vidas Secas", HOJE.minusDays(5), HOJE.plusDays(9));
+        devolvido.registrarDevolucao();
+        repositorio.salvar(devolvido);
+
+        assertThrows(EmprestimoJaDevolvidoException.class, () -> service.renovar(4L));
+    }
+
+    @Test
+    @DisplayName("Renovação inválida: id nulo lança IllegalArgumentException")
+    void naoDeveRenovarComIdNulo() {
+        assertThrows(IllegalArgumentException.class, () -> service.renovar(null));
     }
 }

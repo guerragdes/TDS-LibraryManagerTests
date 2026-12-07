@@ -10,6 +10,7 @@ public class Emprestimo {
     private final LocalDate dataEmprestimo;
     private LocalDate dataVencimento;
     private int quantidadeRenovacoes;
+    private boolean devolvido;
 
     public Emprestimo(Long id, String usuario, String livro, LocalDate dataEmprestimo, LocalDate dataVencimento) {
         this.id = id;
@@ -24,10 +25,15 @@ public class Emprestimo {
         quantidadeRenovacoes++;
     }
 
+    public void registrarDevolucao() {
+        devolvido = true;
+    }
+
     public Long getId() { return id; }
     public String getUsuario() { return usuario; }
     public String getLivro() { return livro; }
     public LocalDate getDataEmprestimo() { return dataEmprestimo; }
     public LocalDate getDataVencimento() { return dataVencimento; }
     public int getQuantidadeRenovacoes() { return quantidadeRenovacoes; }
+    public boolean isDevolvido() { return devolvido; }
 }
