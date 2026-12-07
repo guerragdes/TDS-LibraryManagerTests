@@ -68,9 +68,6 @@ Trabalho-9-12/
 │   │       └── LimiteRenovacoesAtingidoException.java
 │   └── test/java/br/edu/ifto/biblioteca/servico/
 │       └── RenovacaoServiceTest.java               -> testes JUnit 5
-├── scripts/
-│   ├── executar-testes.ps1         -> roda os testes sem Maven (gera evidências)
-│   └── ConsoleRunner.java          -> executor de testes usado pelo script
 └── evidencias/                     -> saída de cada execução dos ciclos TDD
 ```
 
@@ -260,14 +257,6 @@ O relatório fica em `target/surefire-reports/`.
 
 ### Opção 2: pela IDE (IntelliJ / Eclipse / VS Code)
 Abra a pasta como projeto Maven, clique com o botão direito em `RenovacaoServiceTest` e escolha **Run**. A árvore de testes aparece com os nomes do `@DisplayName`, agrupados em positivos e negativos. É uma boa tela para o print de evidência.
-
-### Opção 3: sem Maven (script PowerShell)
-Usa o JDK instalado e os JARs do JUnit que já estão em `~/.m2`:
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\executar-testes.ps1
-# salvando a saída como evidência:
-powershell -ExecutionPolicy Bypass -File scripts\executar-testes.ps1 -Saida evidencias\minha-execucao.txt
-```
 
 ### Demonstrar o ciclo TDD em sala
 Dá para "voltar no tempo" com o Git e mostrar cada fase:
